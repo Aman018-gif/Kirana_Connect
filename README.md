@@ -8,8 +8,9 @@ A simplified Udaan for a district. Kirana shop owners place bulk orders from nea
 
 | Layer     | Technology |
 |-----------|-----------|
-| Frontend  | React 18, React Router v6, Axios, Context API, useMemo, Vite |
-| Backend   | Node.js, Express.js, MongoDB, Mongoose, JWT, bcryptjs |
+| Frontend  | React 18, React Router v6, Axios, Context API, useMemo, Vite, Socket.io-client |
+| Backend   | Node.js, Express.js, MongoDB, Mongoose, JWT, bcryptjs, Socket.io |
+| Services  | Nodemailer (Emails), PDFKit (Invoices), Payment Gateway Simulator (Proxy Pattern) |
 | Caching   | Redis (24h TTL on product catalogue) |
 | Scheduling| node-cron (batch dispatch every 6 hours) |
 
@@ -97,6 +98,8 @@ Vite proxies all `/api` requests to `http://localhost:5000` automatically.
 | GET | `/api/orders/my` | SHOP_OWNER (`$lookup` aggregation) |
 | GET | `/api/orders/incoming` | WHOLESALER (`$lookup` aggregation) |
 | PATCH | `/api/orders/:id/status` | WHOLESALER |
+| GET | `/api/orders/:id/invoice` | Both (PDF Download) |
+| POST | `/api/orders/checkout` | SHOP_OWNER (Payment Simulator) |
 
 ### Batches
 | Method | Route | Access |
@@ -115,7 +118,7 @@ Vite proxies all `/api` requests to `http://localhost:5000` automatically.
 
 ---
 
-## 6 Core Technical Concepts Implemented
+## 10 Core Technical Concepts Implemented
 
 ### 1. Order Batching — `node-cron`
 - Cron: `0 */6 * * *` — fires every 6 hours via libuv timer I/O
@@ -152,6 +155,25 @@ Vite proxies all `/api` requests to `http://localhost:5000` automatically.
 - Also memoizes per-item tier info (next unlock tier, savings)
 - Only recomputes when `cartItems` changes — not on every render cycle
 - Code: `src/context/CartContext.jsx`, `src/pages/kirana/Cart.jsx`
+
+### 7. Payment Gateway Simulator (Proxy Pattern)
+- Mimics real-world payment API behaviors, error handling, and retry logic.
+- Enables complete checkout flow testing without requiring live financial transactions.
+- Provides a safe development environment for robust payment integration.
+
+### 8. Automated Notifications (Nodemailer)
+- Automatically triggers email notifications for critical events.
+- Sends order confirmations to Kirana owners upon successful checkout.
+- Notifies users of batch dispatch events and status changes.
+
+### 9. Dynamic Invoicing (PDFKit)
+- Generates professional, on-the-fly PDF invoices for bulk orders.
+- Accessible for download directly from the frontend order details page.
+- Ensures accurate record-keeping and B2B compliance.
+
+### 10. Real-time Communication (Socket.io)
+- Establishes bidirectional, real-time connections between clients and the server.
+- Powers instant order status updates and live notifications across the platform.
 
 ---
 
